@@ -43,6 +43,12 @@ for a,(stage,title,access) in zip(axes,[("linear","1  Linear encounters",1),("sa
     sel=[r for r in mechanisms if r["stage"]==stage]
     prey_null=(1-xx/5) if stage=="linear" else (1+xx)*(1-xx/5)/access
     xe=.5 if stage=="linear" else .5/(access-.5)
+    gx,gy=np.meshgrid(np.linspace(0,5,55),np.linspace(0,4,45))
+    intake=gx if stage=="linear" else access*gx/(1+gx)
+    a.streamplot(gx,gy,gx*(1-gx/5)-intake*gy,(intake-.5)*gy,color="#c0cbd0",density=.72,linewidth=.65,arrowsize=.75)
+    ye=(1-xe/5) if stage=="linear" else (1+xe)*(1-xe/5)/access
+    for x,y,stable in [(0,0,False),(5,0,False),(xe,ye,stage!="saturated")]:
+        a.plot(x,y,"o",mec="black",mfc="black" if stable else "white",ms=5,zorder=6,clip_on=False)
     a.plot(xx,prey_null,color=orange,ls="--",lw=1.3)
     a.axvline(xe,color="#666666",ls=":",lw=1.6)
     a.plot(col(sel,"prey"),col(sel,"predator"),color=blue,lw=1)

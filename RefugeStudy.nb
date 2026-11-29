@@ -282,7 +282,7 @@ unit 4.26 days.", "Text"],
         TagBox[StyleBox[DynamicModuleBox[{k$$ = 5, q$$ = 0.7, 
             Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
             Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, 
-            Typeset`animvar$$ = 1, Typeset`name$$ = "\"\:65e0\:6807\:9898\"", 
+            Typeset`animvar$$ = 1, Typeset`name$$ = "\"untitled\"", 
             Typeset`specs$$ = {{{Hold[k$$], 5, "Capacity"}, 2, 8, 
                ControlType -> Manipulator}, {{Hold[q$$], 0.7, "Access"}, 0.5, 
                1, ControlType -> Manipulator}}, Typeset`size$$ = Automatic, 
@@ -296,10 +296,17 @@ unit 4.26 days.", "Text"],
                Typeset`name$$, Typeset`specs$$, Typeset`size$$, 
                Typeset`update$$, Typeset`initDone$$, Typeset`skipInitDone$$, 
                Typeset`keyframeActionsQ$$, Typeset`keyframeList$$}, 
-             "Body" :> scenarioPlot[k$$, q$$], "Specifications" :> 
-              {{{k$$, 5, "Capacity"}, 2, 8}, {{q$$, 0.7, "Access"}, 0.5, 1}}, 
-             "Options" :> {ControlPlacement -> Top, ContinuousAction -> 
-                False}, "DefaultOptions" :> {}], SingleEvaluation -> True], 
+             "Body" :> With[{s$ = runModel[k$$, q$$, 1/2, {1, 1}, 120]}, 
+               GraphicsRow[{scenarioPlot[k$$, q$$], Show[StreamPlot[
+                   Evaluate[rhs[x, y, k$$, q$$, 1/2, "Saturating"]], 
+                   {x, 0, 8}, {y, 0, 6}, StreamStyle -> LightGray, 
+                   StreamPoints -> Fine, FrameLabel -> {"Prey", "Predator"}], 
+                  ParametricPlot[Evaluate[Through[s$[t]]], {t, 0, 120}, 
+                   PlotStyle -> Blue]]}, ImageSize -> 640]], 
+             "Specifications" :> {{{k$$, 5, "Capacity"}, 2, 8}, {
+                {q$$, 0.7, "Access"}, 0.5, 1}}, "Options" :> 
+              {ControlPlacement -> Top, ContinuousAction -> False}, 
+             "DefaultOptions" :> {}], SingleEvaluation -> True], 
            DynamicModuleValues :> {}, Deinitialization :> None, 
            UntrackedVariables :> {Typeset`size$$}, 
            SynchronousInitialization -> True, UnsavedVariables :> 

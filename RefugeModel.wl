@@ -33,5 +33,6 @@ phasePlot[k_,q_,d_:1/2] := With[{s=runModel[k,q,d,{1,1},250]},ParametricPlot[Eva
 accessMap[] := RegionPlot[Evaluate[{q<1/2 (1+1/k),q>1/2 (1+1/k) && q (k-1)<1/2 (k+1),
  q (k-1)>1/2 (k+1)}],{k,1,8},{q,0,1},FrameLabel->{"Capacity k","Hunting access q"},
  PlotLegends->{"Predator loss","Stable coexistence","Unstable coexistence"}];
-refugeExplorer[] := Manipulate[scenarioPlot[k,q],{{k,5,"Capacity"},2,8},{{q,.7,"Access"},.5,1},ControlPlacement->Top,ContinuousAction->False,SaveDefinitions->True];
+refugeExplorer[] := Manipulate[With[{s=runModel[k,q,1/2,{1,1},120]},
+ GraphicsRow[{scenarioPlot[k,q],Show[StreamPlot[Evaluate[rhs[x,y,k,q,1/2,"Saturating"]],{x,0,8},{y,0,6},StreamStyle->LightGray,StreamPoints->Fine,FrameLabel->{"Prey","Predator"}],ParametricPlot[Evaluate[Through[s[t]]],{t,0,120},PlotStyle->Blue]]},ImageSize->640]],{{k,5,"Capacity"},2,8},{{q,.7,"Access"},.5,1},ControlPlacement->Top,ContinuousAction->False,SaveDefinitions->True];
 

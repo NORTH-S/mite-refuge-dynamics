@@ -19,3 +19,5 @@ Run the following commands from this directory.
 
 The Blackboard report is maintained separately from the code repository.
 
+Run `node design-sweeps.mjs` and then `python design-plots.py` for the forced phase trajectories, bidirectional sweep, extended settling check and annual predator-floor map.
+

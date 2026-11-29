@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const output = name => fileURLToPath(new URL('./results/'+name+'.csv',import.meta.url));
-export function season(q,epsilon,period,burn,keep,steps,initial=[1,1],delta=0.5){
+export function season(q,epsilon,period,burn,keep,steps,initial=[1,1],delta=0.5,trace=null){
   const h=period/steps, inverseK=Array.from({length:2*steps+1},(_,j)=>
     1/(5*(1+epsilon*Math.sin(Math.PI*j/steps))));
   const state=[Math.log(initial[0]),Math.log(initial[1]),1,0];
@@ -24,6 +24,7 @@ export function season(q,epsilon,period,burn,keep,steps,initial=[1,1],delta=0.5)
       }
       for(let i=0;i<4;i++) state[i]+=h/6*(slopes[0][i]+2*slopes[1][i]+2*slopes[2][i]+slopes[3][i]);
       if(n>=burn){minX=Math.min(minX,state[0]);minY=Math.min(minY,state[1]);}
+      if(trace && n>=burn && j%4===0) trace.push([n-burn,(j+1)/steps,Math.exp(state[0]),Math.exp(state[1])]);
     }
     const norm=Math.hypot(state[2],state[3]);
     if(!(norm>0 && Number.isFinite(norm))) throw Error('Nonfinite tangent');
