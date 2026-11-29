@@ -28,4 +28,10 @@ seasonCheck[q_,eps_,period_,burn_,keep_,d_:0.5] := Module[
    {Exp[out[[1]]],Exp[out[[2]]],Log[len]},{burn+keep}];
  pts=Drop[pts,burn];logs=pts[[All,3]];
  <|"Exponent"->Mean[logs]/period,"Section"->pts[[All,1;;2]]|>];
+forcedLogs[q_,eps_,period_,cycles_] := Module[{u,v,t},NDSolveValue[{
+ u'[t]==1-Exp[u[t]]/(5(1+eps Sin[2 Pi t/period]))-q Exp[Max[-700,v[t]]]/(1+Exp[u[t]]),
+ v'[t]==q Exp[u[t]]/(1+Exp[u[t]])-.5,u[0]==0,v[0]==0},{u,v},{t,0,period cycles},
+ AccuracyGoal->10,PrecisionGoal->9,MaxSteps->Infinity]];
+annualFloor[q_,amp_] := With[{p=85.775},Module[{s=forcedLogs[q,amp,p,250]},
+ Exp[Max[-700,Min[s[[2]]/@Subdivide[150 p,250 p,30000]]]]]];
 

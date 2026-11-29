@@ -237,8 +237,11 @@ unit 4.26 days.", "Text"],
                  {"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[
                      {"\"Scaled time\"", ",", "\"Scaled density\""}], 
                     "}"}]}], ",", RowBox[{"PlotRange", "\[Rule]", "All"}], 
-                ",", RowBox[{"ImageSize", "\[Rule]", "320"}], ",", 
-                RowBox[{"PlotLegends", "\[Rule]", RowBox[{"Placed", "[", 
+                ",", RowBox[{"ImagePadding", "\[Rule]", RowBox[{"{", 
+                    RowBox[{RowBox[{"{", RowBox[{"54", ",", "12"}], "}"}], 
+                      ",", RowBox[{"{", RowBox[{"42", ",", "12"}], "}"}]}], 
+                    "}"}]}], ",", RowBox[{"ImageSize", "\[Rule]", "320"}], 
+                ",", RowBox[{"PlotLegends", "\[Rule]", RowBox[{"Placed", "[", 
                     RowBox[{RowBox[{"{", RowBox[{"\"Prey\"", ",", 
                           "\"Predator\""}], "}"}], ",", "Below"}], "]"}]}]}], 
               "]"}]}], "]"}]}], ";"}]], "Input"], 
@@ -297,16 +300,17 @@ unit 4.26 days.", "Text"],
                Typeset`update$$, Typeset`initDone$$, Typeset`skipInitDone$$, 
                Typeset`keyframeActionsQ$$, Typeset`keyframeList$$}, 
              "Body" :> With[{s$ = runModel[k$$, q$$, 1/2, {1, 1}, 120]}, 
-               GraphicsRow[{scenarioPlot[k$$, q$$], Show[StreamPlot[
-                   Evaluate[rhs[x, y, k$$, q$$, 1/2, "Saturating"]], 
-                   {x, 0, 8}, {y, 0, 6}, StreamStyle -> LightGray, 
-                   StreamPoints -> Fine, FrameLabel -> {"Prey", "Predator"}], 
-                  ParametricPlot[Evaluate[Through[s$[t]]], {t, 0, 120}, 
-                   PlotStyle -> Blue]]}, ImageSize -> 640]], 
-             "Specifications" :> {{{k$$, 5, "Capacity"}, 2, 8}, {
-                {q$$, 0.7, "Access"}, 0.5, 1}}, "Options" :> 
-              {ControlPlacement -> Top, ContinuousAction -> False}, 
-             "DefaultOptions" :> {}], SingleEvaluation -> True], 
+               Column[{Row[{"k = ", NumberForm[k$$, {3, 1}], "     q = ", 
+                   NumberForm[q$$, {3, 2}]}], GraphicsRow[{scenarioPlot[k$$, 
+                    q$$], Show[StreamPlot[Evaluate[rhs[x, y, k$$, q$$, 1/2, 
+                       "Saturating"]], {x, 0, 8}, {y, 0, 6}, StreamStyle -> 
+                      LightGray, StreamPoints -> Fine, FrameLabel -> 
+                      {"Prey", "Predator"}], ParametricPlot[Evaluate[
+                      Through[s$[t]]], {t, 0, 120}, PlotStyle -> Blue]]}, 
+                  ImageSize -> 640]}]], "Specifications" :> 
+              {{{k$$, 5, "Capacity"}, 2, 8}, {{q$$, 0.7, "Access"}, 0.5, 1}}, 
+             "Options" :> {ControlPlacement -> Top, ContinuousAction -> 
+                False}, "DefaultOptions" :> {}], SingleEvaluation -> True], 
            DynamicModuleValues :> {}, Deinitialization :> None, 
            UntrackedVariables :> {Typeset`size$$}, 
            SynchronousInitialization -> True, UnsavedVariables :> 
@@ -494,6 +498,55 @@ unit 4.26 days.", "Text"],
                       "\[LeftDoubleBracket]", RowBox[{"All", ",", RowBox[
                          {"1", ";;", "2"}]}], "\[RightDoubleBracket]"}]}]}], 
                 "]"}]}]}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"forcedLogs", "[", RowBox[{"q_", ",", "eps_", ",", 
+            "period_", ",", "cycles_"}], "]"}], ":=", 
+        RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[{"u", ",", "v", 
+                ",", "t"}], "}"}], ",", RowBox[{"NDSolveValue", "[", 
+              RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{SuperscriptBox[
+                         "u", "\[Prime]", MultilineFunction -> None], "[", 
+                        "t", "]"}], "\[Equal]", RowBox[{"1", "-", FractionBox[
+                         RowBox[{"Exp", "[", RowBox[{"u", "[", "t", "]"}], 
+                          "]"}], RowBox[{"5", " ", RowBox[{"(", RowBox[
+                          {"1", "+", RowBox[{"eps", " ", RowBox[{"Sin", "[", 
+                          FractionBox[RowBox[{"2", " ", "\[Pi]", " ", "t"}], 
+                          "period"], "]"}]}]}], ")"}]}]], "-", FractionBox[
+                         RowBox[{"q", " ", RowBox[{"Exp", "[", RowBox[{"Max", 
+                          "[", RowBox[{RowBox[{"-", "700"}], ",", RowBox[
+                          {"v", "[", "t", "]"}]}], "]"}], "]"}]}], RowBox[
+                          {"1", "+", RowBox[{"Exp", "[", RowBox[{"u", "[", 
+                          "t", "]"}], "]"}]}]]}]}], ",", RowBox[
+                     {RowBox[{SuperscriptBox["v", "\[Prime]", 
+                         MultilineFunction -> None], "[", "t", "]"}], 
+                      "\[Equal]", RowBox[{FractionBox[RowBox[{"q", " ", 
+                          RowBox[{"Exp", "[", RowBox[{"u", "[", "t", "]"}], 
+                          "]"}]}], RowBox[{"1", "+", RowBox[{"Exp", "[", 
+                          RowBox[{"u", "[", "t", "]"}], "]"}]}]], "-", 
+                        "0.5`"}]}], ",", RowBox[{RowBox[{"u", "[", "0", 
+                        "]"}], "\[Equal]", "0"}], ",", RowBox[
+                     {RowBox[{"v", "[", "0", "]"}], "\[Equal]", "0"}]}], 
+                  "}"}], ",", RowBox[{"{", RowBox[{"u", ",", "v"}], "}"}], 
+                ",", RowBox[{"{", RowBox[{"t", ",", "0", ",", RowBox[
+                     {"period", " ", "cycles"}]}], "}"}], ",", 
+                RowBox[{"AccuracyGoal", "\[Rule]", "10"}], ",", 
+                RowBox[{"PrecisionGoal", "\[Rule]", "9"}], ",", 
+                RowBox[{"MaxSteps", "\[Rule]", "\[Infinity]"}]}], "]"}]}], 
+          "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"annualFloor", "[", RowBox[{"q_", ",", "amp_"}], "]"}], 
+        ":=", RowBox[{"With", "[", RowBox[
+           {RowBox[{"{", RowBox[{"p", "=", "85.775`"}], "}"}], ",", 
+            RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[{"s", "=", 
+                    RowBox[{"forcedLogs", "[", RowBox[{"q", ",", "amp", ",", 
+                        "p", ",", "250"}], "]"}]}], "}"}], ",", 
+                RowBox[{"Exp", "[", RowBox[{"Max", "[", RowBox[
+                     {RowBox[{"-", "700"}], ",", RowBox[{"Min", "[", 
+                        RowBox[{RowBox[{"s", "\[LeftDoubleBracket]", "2", 
+                          "\[RightDoubleBracket]"}], "/@", RowBox[
+                          {"Subdivide", "[", RowBox[{RowBox[{"150", " ", 
+                          "p"}], ",", RowBox[{"250", " ", "p"}], ",", 
+                          "30000"}], "]"}]}], "]"}]}], "]"}], "]"}]}], 
+              "]"}]}], "]"}]}], ";"}]], "Input"], 
   Cell["2. Reconstruct the stability boundary", "Section"], 
   Cell["Keep beta symbolic in this check. At an interior equilibrium the \
 determinant is positive. A negative trace gives local attraction. Inspect the \
@@ -707,7 +760,36 @@ seasonal.mjs on a 0.01 amplitude grid; this adaptive NDSolve sweep uses a \
              "Exponent per growth time"}, PlotLabel -> 
             "Largest exponent (Fig. 6C)"]}, ImageSize -> 900]]], 
      Method -> "Queued", Appearance -> Automatic, Evaluator -> Automatic]], 
-   "Input"], Cell["10. Explore the intervention", "Section"], 
+   "Input"], Cell["Phase lifts (Fig. 7): every curve covers one period, so \
+the wrap introduces no vertical connector. Red marks the first sample.", 
+   "Text"], Cell[BoxData["Table[With[{s=forcedLogs[1.,amp,12.,274]},Module[{c\
+urves},curves=Table[Table[{Exp[s[[1]][12 n+f 12]],Exp[s[[2]][12 n+f \
+12]],f},{f,N[Range[1,197,4]/200]}],{n,250,273}];Graphics3D[{Blue,Line/@curves\
+,Red,PointSize[.025],Point[curves[[1,1]]]},Axes->True,AxesLabel->{\"Prey\",\"\
+Predator\",\"Phase / 2 Pi\"},PlotLabel->amp]]],{amp,{.1,.4,.75}}]"], 
+   "Input"], Cell["Annual predator floor (Fig. 8B): adaptive log-density \
+integration from (1,1), nominal mortality, 150 settling and 100 observation \
+cycles. The 5 by 5 check samples 300 times per period. Colour is log10 \
+density with a lower display bound of -6.", "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"coarse", "=", 
+        RowBox[{"Flatten", "[", RowBox[{RowBox[{"Table", "[", 
+              RowBox[{RowBox[{"{", RowBox[{"amp", ",", "q", ",", RowBox[
+                     {"Log10", "[", RowBox[{"Max", "[", RowBox[{FractionBox[
+                          "1", SuperscriptBox["10", "6"]], ",", RowBox[
+                          {"annualFloor", "[", RowBox[{"q", ",", "amp"}], 
+                          "]"}]}], "]"}], "]"}]}], "}"}], ",", 
+                RowBox[{"{", RowBox[{"q", ",", RowBox[{"{", RowBox[{"0.6`", 
+                        ",", FractionBox["2", "3"], ",", "0.7`", ",", 
+                        "0.75`", ",", "0.8`"}], "}"}]}], "}"}], ",", 
+                RowBox[{"{", RowBox[{"amp", ",", RowBox[{"{", RowBox[
+                       {"0.`", ",", "0.24`", ",", "0.45`", ",", "0.69`", ",", 
+                        "0.9`"}], "}"}]}], "}"}]}], "]"}], ",", "1"}], 
+          "]"}]}], ";", RowBox[{"ListDensityPlot", "[", 
+        RowBox[{"coarse", ",", RowBox[{"InterpolationOrder", "\[Rule]", 
+            "0"}], ",", RowBox[{"PlotLegends", "\[Rule]", "Automatic"}], ",", 
+          RowBox[{"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[{
+                "\"Annual amplitude\"", ",", "\"Access q\""}], "}"}]}]}], 
+        "]"}]}]], "Input"], Cell["10. Explore the intervention", "Section"], 
   Cell[BoxData[RowBox[{"refugeExplorer", "[", "]"}]], "Input"], 
   Cell["References: Rosenzweig and MacArthur (1963), DOI 10.1086/282272. \
 Toyokawa (2017), DOI 10.1098/rsos.160830. See the accompanying report for the \

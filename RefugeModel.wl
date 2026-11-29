@@ -27,12 +27,12 @@ validationRows[] := Table[Module[{s,vals},s=runModel[5,1,1/2,{1,1},500,"Saturati
   vals=sample[s,If[precise,N[Range[400,500,1/50],28],N[Range[400,500,1/50]]]];
   N[{If[precise,32,16],Min[vals[[All,2]]],Max[vals[[All,2]]],Length[s[[1]]["Grid"]]}]],{precise,{False,True}}];
 scenarioPlot[k_,q_,d_:1/2] := With[{s=runModel[k,q,d,{1,1},120]},Plot[Evaluate[Through[s[t]]],{t,0,120},
- Frame->True,FrameLabel->{"Scaled time","Scaled density"},PlotRange->All,ImageSize->320,PlotLegends->Placed[{"Prey","Predator"},Below]]];
+ Frame->True,FrameLabel->{"Scaled time","Scaled density"},PlotRange->All,ImagePadding->{{54,12},{42,12}},ImageSize->320,PlotLegends->Placed[{"Prey","Predator"},Below]]];
 phasePlot[k_,q_,d_:1/2] := With[{s=runModel[k,q,d,{1,1},250]},ParametricPlot[Evaluate[Through[s[t]]],{t,0,250},
  Frame->True,FrameLabel->{"Prey","Predator"},PlotRange->All]];
 accessMap[] := RegionPlot[Evaluate[{q<1/2 (1+1/k),q>1/2 (1+1/k) && q (k-1)<1/2 (k+1),
  q (k-1)>1/2 (k+1)}],{k,1,8},{q,0,1},FrameLabel->{"Capacity k","Hunting access q"},
  PlotLegends->{"Predator loss","Stable coexistence","Unstable coexistence"}];
 refugeExplorer[] := Manipulate[With[{s=runModel[k,q,1/2,{1,1},120]},
- GraphicsRow[{scenarioPlot[k,q],Show[StreamPlot[Evaluate[rhs[x,y,k,q,1/2,"Saturating"]],{x,0,8},{y,0,6},StreamStyle->LightGray,StreamPoints->Fine,FrameLabel->{"Prey","Predator"}],ParametricPlot[Evaluate[Through[s[t]]],{t,0,120},PlotStyle->Blue]]},ImageSize->640]],{{k,5,"Capacity"},2,8},{{q,.7,"Access"},.5,1},ControlPlacement->Top,ContinuousAction->False,SaveDefinitions->True];
+ Column[{Row[{"k = ",NumberForm[k,{3,1}],"     q = ",NumberForm[q,{3,2}]}],GraphicsRow[{scenarioPlot[k,q],Show[StreamPlot[Evaluate[rhs[x,y,k,q,1/2,"Saturating"]],{x,0,8},{y,0,6},StreamStyle->LightGray,StreamPoints->Fine,FrameLabel->{"Prey","Predator"}],ParametricPlot[Evaluate[Through[s[t]]],{t,0,120},PlotStyle->Blue]]},ImageSize->640]}]],{{k,5,"Capacity"},2,8},{{q,.7,"Access"},.5,1},ControlPlacement->Top,ContinuousAction->False,SaveDefinitions->True];
 
