@@ -28,9 +28,9 @@ inp[jr=jointRows[];Table[With[{rr=Select[jr,Abs[#[[2]]-v]<10^-6&]},{v,Total[rr[[
 section["9. Seasonal forcing and chaos"],note["The annual invasion test averages the prey-only periodic orbit. The second experiment compares a four-cycle with a chaotic short-cycle response. The tangent exponent is per growth time at fixed forcing phase."],
 inp[Table[{amp,annualAccess[amp,.55,85.775]},{amp,{0,.2,.5,.8}}]],
 inp[seasonRuns=Table[seasonCheck[1.,amp,12.,300,600],{amp,{.4,.75}}];Table[{a["Exponent"],ListPlot[a["Section"],Frame->True,FrameLabel->{"Prey at return","Predator at return"}]},{a,seasonRuns}]],
-note["Vary the amplitude to build a return diagram. The accompanying seasonal.mjs generates the densely sampled report figure; this optional adaptive sweep uses a coarser amplitude grid."],
-inp[seasonSweep[]:=Flatten[Table[With[{z=seasonCheck[1.,amp,12.,180,320]}, {amp,#[[1]]}& /@ Take[z["Section"],-100]],{amp,0.,.9,.05}],1]],
-inp[Button["Run amplitude sweep",Print[ListPlot[seasonSweep[],Frame->True,FrameLabel->{"Amplitude","Prey at return"}]],Method->"Queued"]],
+note["Wolfram cross-check of Figure 6A and 6C. The report figure uses the fixed-step RK4 integrator in seasonal.mjs on a 0.01 amplitude grid; this adaptive NDSolve sweep uses a 0.05 grid and takes several minutes. Expect exponents near zero below about 0.16 (quasiperiodic), negative in the locked windows and positive near 0.75 (chaotic)."],
+inp[seasonSweep[]:=Table[With[{z=seasonCheck[1.,amp,12.,180,320]},{amp,z["Exponent"],Take[z["Section"],-100][[All,1]]}],{amp,0.,.9,.05}]],
+inp[Button["Run amplitude sweep",Module[{sw=seasonSweep[]},Print[GraphicsRow[{ListPlot[Flatten[Table[{r[[1]],#}&/@r[[3]],{r,sw}],1],Frame->True,FrameLabel->{"Amplitude","Prey at return"},PlotLabel->"Return diagram (Fig. 6A)"],ListLinePlot[sw[[All,{1,2}]],Mesh->All,Frame->True,GridLines->{None,{0}},FrameLabel->{"Amplitude","Exponent per growth time"},PlotLabel->"Largest exponent (Fig. 6C)"]},ImageSize->900]]],Method->"Queued"]],
 section["10. Explore the intervention"],inp[refugeExplorer[]],
 note["References: Rosenzweig and MacArthur (1963), DOI 10.1086/282272. Toyokawa (2017), DOI 10.1098/rsos.160830. See the accompanying report for the interpretation and scope."]}];
 nbPath=FileNameJoin[{base,"RefugeStudy.nb"}];Put[Notebook[cells,StyleDefinitions->"Default.nb"],nbPath];

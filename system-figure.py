@@ -2,8 +2,8 @@
 from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
-fig, ax=plt.subplots(figsize=(9,2.3))
-ax.set(xlim=(0,10),ylim=(0,3))
+fig, ax=plt.subplots(figsize=(9,2.9))
+ax.set(xlim=(0,10),ylim=(0,3.9))
 ax.axis('off')
 def box(x,y,w,label,color):
     ax.add_patch(FancyBboxPatch((x,y),w,.50,boxstyle='round,pad=0.04',facecolor=color,edgecolor='#325261'))
@@ -19,6 +19,8 @@ arrow((5.41,.9),(6.21,.9),'gain × e',.22)
 arrow((8.59,.9),(9.65,.9),'loss mP',.2)
 arrow((1.72,2.05),(1.72,1.20))
 ax.text(1.72,2.2,'Recruitment rN(1 − N/K)',ha='center',fontsize=10)
+ax.text(1.72,3.45,'Leaf capacity K(t), periodic in stage 4',ha='center',fontsize=10)
+arrow((1.72,3.35),(1.72,2.55))
 ax.text(4.52,2.2,'Leaf cover sets access q',ha='center',fontsize=10)
 arrow((4.52,2.05),(4.52,1.20))
 ax.plot([7.4,7.4,4.55],[.6,.18,.18],color='#325261',lw=1.2)
