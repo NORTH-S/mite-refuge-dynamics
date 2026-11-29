@@ -1,0 +1,700 @@
+Notebook[{Cell["How much shelter sustains a predator-prey mite colony?", 
+   "Title"], Cell["DESE71019 | Evaluate Notebook in a fresh kernel. All model \
+definitions are included. Times and densities are dimensionless. No external \
+data or packages are required.", "Text"], 
+  Cell["1. Model and numerical methods", "Section"], 
+  Cell["The linear response benchmarks the model with finite prey capacity. \
+The saturating response imposes a finite feeding ceiling. Hunting access \
+scales the entire feeding response. Nominal beta is one. The joint ensemble \
+also varies beta. Whole-leaf growth at 0.235 per day makes one scaled time \
+unit 4.26 days.", "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"ClearAll", "[", 
+        RowBox[{"response", ",", "rhs", ",", "runModel", ",", "equilibrium", 
+          ",", "thresholds", ",", "traceAt", ",", "sample", ",", 
+          "scenarioRows", ",", "ensembleRows", ",", "envelopeRows", ",", 
+          "validationRows", ",", "scenarioPlot", ",", "accessMap", ",", 
+          "phasePlot", ",", "refugeExplorer"}], "]"}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"response", "[", RowBox[{"x_", ",", "q_", ",", 
+            "\"Linear\""}], "]"}], ":=", RowBox[{"q", " ", "x"}]}], ";"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"response", "[", RowBox[{"x_", ",", "q_", ",", 
+            "\"Saturating\""}], "]"}], ":=", FractionBox[
+         RowBox[{"q", " ", "x"}], RowBox[{"1", "+", "x"}]]}], ";"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"rhs", "[", RowBox[{"x_", ",", "y_", ",", "k_", ",", 
+            "q_", ",", "d_", ",", "kind_"}], "]"}], ":=", 
+        RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"g", "=", 
+                RowBox[{"response", "[", RowBox[{"x", ",", "q", ",", 
+                    "kind"}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", RowBox[{RowBox[{RowBox[{"x", " ", RowBox[{"(", 
+                      RowBox[{"1", "-", FractionBox["x", "k"]}], ")"}]}], 
+                  "-", RowBox[{"g", " ", "y"}]}], ",", RowBox[
+                 {RowBox[{"(", RowBox[{"g", "-", "d"}], ")"}], " ", "y"}]}], 
+              "}"}]}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"runModel", "[", RowBox[{"k_", ",", "q_", ",", "d_", 
+            ",", "init_", ",", "end_", ",", RowBox[{"kind_", ":", 
+              "\"Saturating\""}], ",", RowBox[{"precise_", ":", "False"}]}], 
+          "]"}], ":=", RowBox[{"Module", "[", 
+          RowBox[{RowBox[{"{", RowBox[{"t", ",", "u", ",", "v", ",", 
+                "fields"}], "}"}], ",", RowBox[{RowBox[{"fields", "=", 
+                RowBox[{"rhs", "[", RowBox[{RowBox[{"u", "[", "t", "]"}], 
+                    ",", RowBox[{"v", "[", "t", "]"}], ",", "k", ",", "q", 
+                    ",", "d", ",", "kind"}], "]"}]}], ";", 
+              RowBox[{"NDSolveValue", "[", RowBox[{RowBox[{"{", RowBox[
+                     {RowBox[{RowBox[{SuperscriptBox["u", "\[Prime]", 
+                          MultilineFunction -> None], "[", "t", "]"}], 
+                        "\[Equal]", RowBox[{"fields", "\[LeftDoubleBracket]", 
+                          "1", "\[RightDoubleBracket]"}]}], ",", RowBox[
+                       {RowBox[{SuperscriptBox["v", "\[Prime]", 
+                          MultilineFunction -> None], "[", "t", "]"}], 
+                        "\[Equal]", RowBox[{"fields", "\[LeftDoubleBracket]", 
+                          "2", "\[RightDoubleBracket]"}]}], ",", RowBox[
+                       {RowBox[{"u", "[", "0", "]"}], "\[Equal]", RowBox[
+                         {"init", "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}]}], ",", RowBox[
+                       {RowBox[{"v", "[", "0", "]"}], "\[Equal]", RowBox[
+                         {"init", "\[LeftDoubleBracket]", "2", 
+                          "\[RightDoubleBracket]"}]}]}], "}"}], ",", 
+                  RowBox[{"{", RowBox[{"u", ",", "v"}], "}"}], ",", 
+                  RowBox[{"{", RowBox[{"t", ",", "0", ",", "end"}], "}"}], 
+                  ",", RowBox[{"WorkingPrecision", "\[Rule]", RowBox[
+                     {"If", "[", RowBox[{"precise", ",", "32", ",", 
+                        "MachinePrecision"}], "]"}]}], ",", RowBox[
+                   {"AccuracyGoal", "\[Rule]", RowBox[{"If", "[", RowBox[
+                       {"precise", ",", "18", ",", "10"}], "]"}]}], ",", 
+                  RowBox[{"PrecisionGoal", "\[Rule]", RowBox[{"If", "[", 
+                      RowBox[{"precise", ",", "16", ",", "9"}], "]"}]}], ",", 
+                  RowBox[{"MaxSteps", "\[Rule]", "\[Infinity]"}]}], 
+                "]"}]}]}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"equilibrium", "[", RowBox[{"k_", ",", "q_", ",", 
+            "d_"}], "]"}], ":=", RowBox[{"With", "[", 
+          RowBox[{RowBox[{"{", RowBox[{"x", "=", FractionBox["d", 
+                 RowBox[{"q", "-", "d"}]]}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"x", ",", FractionBox[RowBox[
+                  {RowBox[{"(", RowBox[{"1", "+", "x"}], ")"}], " ", 
+                   RowBox[{"(", RowBox[{"1", "-", FractionBox["x", "k"]}], 
+                     ")"}]}], "q"]}], "}"}]}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"thresholds", "[", RowBox[{"k_", ",", "d_"}], "]"}], 
+        ":=", RowBox[{"{", RowBox[{RowBox[{"d", " ", RowBox[{"(", 
+                RowBox[{"1", "+", FractionBox["1", "k"]}], ")"}]}], ",", 
+            RowBox[{"If", "[", RowBox[{RowBox[{"k", ">", "1"}], ",", 
+                FractionBox[RowBox[{"d", " ", RowBox[{"(", RowBox[{"k", "+", 
+                       "1"}], ")"}]}], RowBox[{"k", "-", "1"}]], ",", 
+                "\[Infinity]"}], "]"}]}], "}"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"traceAt", "[", RowBox[{"k_", ",", "q_", ",", "d_"}], 
+          "]"}], ":=", RowBox[{"With", "[", RowBox[
+           {RowBox[{"{", RowBox[{"x", "=", FractionBox["d", RowBox[
+                  {"q", "-", "d"}]]}], "}"}], ",", FractionBox[
+             RowBox[{"x", " ", RowBox[{"(", RowBox[{"1", "-", FractionBox[
+                    RowBox[{"1", "+", RowBox[{"2", " ", "x"}]}], "k"]}], 
+                 ")"}]}], RowBox[{"1", "+", "x"}]]}], "]"}]}], ";"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"sample", "[", RowBox[{"sol_", ",", "times_"}], "]"}], 
+        ":=", TemplateBox[{RowBox[{"{", RowBox[{"times", ",", 
+              RowBox[{RowBox[{"sol", "\[LeftDoubleBracket]", "1", 
+                  "\[RightDoubleBracket]"}], "/@", "times"}], ",", 
+              RowBox[{RowBox[{"sol", "\[LeftDoubleBracket]", "2", 
+                  "\[RightDoubleBracket]"}], "/@", "times"}]}], "}"}]}, 
+         "Transpose", SyntaxForm -> SuperscriptBox]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{"cases", "=", 
+        RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"\"A\"", ",", "2", ",", 
+                "1"}], "}"}], ",", RowBox[{"{", RowBox[{"\"B\"", ",", "5", 
+                ",", "1"}], "}"}], ",", RowBox[{"{", RowBox[{"\"C\"", ",", 
+                "5", ",", FractionBox["7", "10"]}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"\"D\"", ",", "5", ",", FractionBox["11", 
+                 "20"]}], "}"}], ",", RowBox[{"{", RowBox[{"\"E\"", ",", "5", 
+                ",", FractionBox["2", "3"]}], "}"}]}], "}"}]}], ";"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"scenarioRows", "[", "]"}], ":=", 
+        RowBox[{"Join", "@@", RowBox[{"Table", "[", 
+            RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                     {"s", "=", RowBox[{"runModel", "[", RowBox[{RowBox[
+                          {"c", "\[LeftDoubleBracket]", "2", 
+                          "\[RightDoubleBracket]"}], ",", RowBox[{"c", 
+                          "\[LeftDoubleBracket]", "3", 
+                          "\[RightDoubleBracket]"}], ",", FractionBox["1", 
+                          "2"], ",", RowBox[{"{", RowBox[{"1", ",", "1"}], 
+                          "}"}], ",", "500"}], "]"}]}], "}"}], ",", 
+                  RowBox[{RowBox[{"(", RowBox[{RowBox[{"Prepend", "[", 
+                          RowBox[{"#1", ",", RowBox[{"c", 
+                          "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}]}], "]"}], "&"}], ")"}], 
+                    "/@", RowBox[{"sample", "[", RowBox[{"s", ",", RowBox[
+                         {"N", "[", RowBox[{"Range", "[", RowBox[{"0", ",", 
+                          "500", ",", FractionBox["1", "10"]}], "]"}], 
+                          "]"}]}], "]"}]}]}], "]"}], ",", RowBox[{"{", 
+                RowBox[{"c", ",", "cases"}], "}"}]}], "]"}]}]}], ";"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"ensembleRows", "[", "]"}], ":=", 
+        RowBox[{"Flatten", "[", RowBox[{RowBox[{"Table", "[", 
+              RowBox[{RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
+                       {"s", ",", "v"}], "}"}], ",", RowBox[{RowBox[
+                       {"s", "=", RowBox[{"runModel", "[", RowBox[{"5", ",", 
+                          "q", ",", "d", ",", RowBox[{"{", RowBox[{"x0", ",", 
+                          "y0"}], "}"}], ",", "120"}], "]"}]}], ";", 
+                      RowBox[{"v", "=", RowBox[{"sample", "[", RowBox[
+                          {"s", ",", RowBox[{"N", "[", RowBox[{"Range", "[", 
+                          RowBox[{"0", ",", "120", ",", FractionBox["1", 
+                          "10"]}], "]"}], "]"}]}], "]"}]}], ";", RowBox[
+                       {"N", "[", RowBox[{"Join", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"q", ",", "d", ",", "x0", ",", "y0", ",", 
+                          RowBox[{"Min", "[", RowBox[{"v", 
+                          "\[LeftDoubleBracket]", RowBox[{"All", ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                          {"Min", "[", RowBox[{"v", "\[LeftDoubleBracket]", 
+                          RowBox[{"All", ",", "3"}], 
+                          "\[RightDoubleBracket]"}], "]"}]}], "}"}], ",", 
+                          RowBox[{"Table", "[", RowBox[{RowBox[{"Min", "[", 
+                          RowBox[{"v", "\[LeftDoubleBracket]", RowBox[
+                          {RowBox[{RowBox[{"1", "+", RowBox[{"10", " ", 
+                          "cut"}]}], ";;", "All"}], ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                          {"{", RowBox[{"cut", ",", RowBox[{"{", RowBox[{"2", 
+                          ",", "5", ",", "10"}], "}"}]}], "}"}]}], "]"}]}], 
+                          "]"}], "]"}]}]}], "]"}], ",", RowBox[
+                 {"{", RowBox[{"q", ",", RowBox[{"{", RowBox[{FractionBox[
+                         "2", "3"], ",", FractionBox["7", "10"]}], "}"}]}], 
+                  "}"}], ",", RowBox[{"{", RowBox[{"d", ",", RowBox[
+                     {FractionBox["1", "100"], " ", RowBox[{"Range", "[", 
+                        RowBox[{"45", ",", "55", ",", "1"}], "]"}]}]}], 
+                  "}"}], ",", RowBox[{"{", RowBox[{"x0", ",", RowBox[
+                     {"{", RowBox[{FractionBox["1", "2"], ",", "1", ",", 
+                        FractionBox["3", "2"]}], "}"}]}], "}"}], ",", 
+                RowBox[{"{", RowBox[{"y0", ",", RowBox[{"{", RowBox[
+                       {FractionBox["1", "2"], ",", "1", ",", FractionBox[
+                         "3", "2"]}], "}"}]}], "}"}]}], "]"}], ",", "3"}], 
+          "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"envelopeRows", "[", "]"}], ":=", 
+        RowBox[{"Table", "[", RowBox[{RowBox[{"Module", "[", 
+              RowBox[{RowBox[{"{", RowBox[{"s", ",", "v"}], "}"}], ",", 
+                RowBox[{RowBox[{"s", "=", RowBox[{"runModel", "[", RowBox[
+                       {"5", ",", "q", ",", FractionBox["1", "2"], ",", 
+                        RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+                        "1200"}], "]"}]}], ";", RowBox[{"v", "=", RowBox[
+                     {"sample", "[", RowBox[{"s", ",", RowBox[{"N", "[", 
+                          RowBox[{"Range", "[", RowBox[{"1000", ",", "1200", 
+                          ",", FractionBox["1", "10"]}], "]"}], "]"}]}], 
+                      "]"}]}], ";", RowBox[{"N", "[", RowBox[{"{", RowBox[
+                       {"q", ",", RowBox[{"Min", "[", RowBox[{"v", 
+                          "\[LeftDoubleBracket]", RowBox[{"All", ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                         {"Max", "[", RowBox[{"v", "\[LeftDoubleBracket]", 
+                          RowBox[{"All", ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}]}], "}"}], 
+                    "]"}]}]}], "]"}], ",", RowBox[{"{", RowBox[{"q", ",", 
+                RowBox[{FractionBox["1", "100"], " ", RowBox[{"Range", "[", 
+                    RowBox[{"52", ",", "100"}], "]"}]}]}], "}"}]}], "]"}]}], 
+      ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"validationRows", "[", "]"}], ":=", 
+        RowBox[{"Table", "[", RowBox[{RowBox[{"Module", "[", 
+              RowBox[{RowBox[{"{", RowBox[{"s", ",", "vals"}], "}"}], ",", 
+                RowBox[{RowBox[{"s", "=", RowBox[{"runModel", "[", RowBox[
+                       {"5", ",", "1", ",", FractionBox["1", "2"], ",", 
+                        RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+                        "500", ",", "\"Saturating\"", ",", "precise"}], 
+                      "]"}]}], ";", RowBox[{"vals", "=", RowBox[{"sample", 
+                      "[", RowBox[{"s", ",", RowBox[{"If", "[", RowBox[
+                          {"precise", ",", RowBox[{"N", "[", RowBox[{RowBox[
+                          {"Range", "[", RowBox[{"400", ",", "500", ",", 
+                          FractionBox["1", "50"]}], "]"}], ",", "28"}], 
+                          "]"}], ",", RowBox[{"N", "[", RowBox[{"Range", "[", 
+                          RowBox[{"400", ",", "500", ",", FractionBox["1", 
+                          "50"]}], "]"}], "]"}]}], "]"}]}], "]"}]}], ";", 
+                  RowBox[{"N", "[", RowBox[{"{", RowBox[{RowBox[{"If", "[", 
+                          RowBox[{"precise", ",", "32", ",", "16"}], "]"}], 
+                        ",", RowBox[{"Min", "[", RowBox[{"vals", 
+                          "\[LeftDoubleBracket]", RowBox[{"All", ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                         {"Max", "[", RowBox[{"vals", "\[LeftDoubleBracket]", 
+                          RowBox[{"All", ",", "2"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                         {"Length", "[", RowBox[{RowBox[{"s", 
+                          "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}], "[", "\"Grid\"", "]"}], 
+                          "]"}]}], "}"}], "]"}]}]}], "]"}], ",", 
+            RowBox[{"{", RowBox[{"precise", ",", RowBox[{"{", RowBox[
+                   {"False", ",", "True"}], "}"}]}], "}"}]}], "]"}]}], 
+      ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"scenarioPlot", "[", RowBox[{"k_", ",", "q_", ",", 
+            RowBox[{"d_", ":", FractionBox["1", "2"]}]}], "]"}], ":=", 
+        RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"s", "=", 
+                RowBox[{"runModel", "[", RowBox[{"k", ",", "q", ",", "d", 
+                    ",", RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+                    "120"}], "]"}]}], "}"}], ",", RowBox[{"Plot", "[", 
+              RowBox[{RowBox[{"Evaluate", "[", RowBox[{"Through", "[", 
+                    RowBox[{"s", "[", "t", "]"}], "]"}], "]"}], ",", 
+                RowBox[{"{", RowBox[{"t", ",", "0", ",", "120"}], "}"}], ",", 
+                RowBox[{"Frame", "\[Rule]", "True"}], ",", RowBox[
+                 {"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[
+                     {"\"Scaled time\"", ",", "\"Scaled density\""}], 
+                    "}"}]}], ",", RowBox[{"PlotRange", "\[Rule]", "All"}], 
+                ",", RowBox[{"ImageSize", "\[Rule]", "320"}], ",", 
+                RowBox[{"PlotLegends", "\[Rule]", RowBox[{"Placed", "[", 
+                    RowBox[{RowBox[{"{", RowBox[{"\"Prey\"", ",", 
+                          "\"Predator\""}], "}"}], ",", "Below"}], "]"}]}]}], 
+              "]"}]}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"phasePlot", "[", RowBox[{"k_", ",", "q_", ",", 
+            RowBox[{"d_", ":", FractionBox["1", "2"]}]}], "]"}], ":=", 
+        RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"s", "=", 
+                RowBox[{"runModel", "[", RowBox[{"k", ",", "q", ",", "d", 
+                    ",", RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+                    "250"}], "]"}]}], "}"}], ",", RowBox[{"ParametricPlot", 
+              "[", RowBox[{RowBox[{"Evaluate", "[", RowBox[{"Through", "[", 
+                    RowBox[{"s", "[", "t", "]"}], "]"}], "]"}], ",", 
+                RowBox[{"{", RowBox[{"t", ",", "0", ",", "250"}], "}"}], ",", 
+                RowBox[{"Frame", "\[Rule]", "True"}], ",", RowBox[
+                 {"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[{"\"Prey\"", 
+                      ",", "\"Predator\""}], "}"}]}], ",", RowBox[
+                 {"PlotRange", "\[Rule]", "All"}]}], "]"}]}], "]"}]}], 
+      ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"accessMap", "[", "]"}], ":=", 
+        RowBox[{"RegionPlot", "[", RowBox[{RowBox[{"Evaluate", "[", 
+              RowBox[{"{", RowBox[{RowBox[{"q", "<", RowBox[{FractionBox["1", 
+                       "2"], " ", RowBox[{"(", RowBox[{"1", "+", FractionBox[
+                          "1", "k"]}], ")"}]}]}], ",", RowBox[
+                   {RowBox[{"q", ">", RowBox[{FractionBox["1", "2"], " ", 
+                        RowBox[{"(", RowBox[{"1", "+", FractionBox["1", 
+                          "k"]}], ")"}]}]}], "&&", RowBox[{RowBox[{"q", " ", 
+                        RowBox[{"(", RowBox[{"k", "-", "1"}], ")"}]}], "<", 
+                      FractionBox[RowBox[{"k", "+", "1"}], "2"]}]}], ",", 
+                  RowBox[{RowBox[{"q", " ", RowBox[{"(", RowBox[{"k", "-", 
+                          "1"}], ")"}]}], ">", FractionBox[RowBox[{"k", "+", 
+                       "1"}], "2"]}]}], "}"}], "]"}], ",", 
+            RowBox[{"{", RowBox[{"k", ",", "1", ",", "8"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"q", ",", "0", ",", "1"}], "}"}], ",", 
+            RowBox[{"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[
+                 {"\"Capacity k\"", ",", "\"Hunting access q\""}], "}"}]}], 
+            ",", RowBox[{"PlotLegends", "\[Rule]", RowBox[{"{", 
+                RowBox[{"\"Predator loss\"", ",", "\"Stable coexistence\"", 
+                  ",", "\"Unstable coexistence\""}], "}"}]}]}], "]"}]}], 
+      ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{RowBox[{"refugeExplorer", "[", "]"}], ":=", 
+        TagBox[StyleBox[DynamicModuleBox[{k$$ = 5, q$$ = 0.7, 
+            Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+            Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, 
+            Typeset`animvar$$ = 1, Typeset`name$$ = "\"untitled\"", 
+            Typeset`specs$$ = {{{Hold[k$$], 5, "Capacity"}, 2, 8, 
+               ControlType -> Manipulator}, {{Hold[q$$], 0.7, "Access"}, 0.5, 
+               1, ControlType -> Manipulator}}, Typeset`size$$ = Automatic, 
+            Typeset`update$$ = 0, Typeset`initDone$$ = False, 
+            Typeset`skipInitDone$$ = True, Typeset`keyframeActionsQ$$ = 
+             False, Typeset`keyframeList$$ = {}}, DynamicBox[
+            Manipulate`ManipulateBoxes[1, StandardForm, "Variables" :> 
+              {k$$ = 5, q$$ = 0.7}, "ControllerVariables" :> {}, 
+             "OtherVariables" :> {Typeset`show$$, Typeset`bookmarkList$$, 
+               Typeset`bookmarkMode$$, Typeset`animator$$, Typeset`animvar$$, 
+               Typeset`name$$, Typeset`specs$$, Typeset`size$$, 
+               Typeset`update$$, Typeset`initDone$$, Typeset`skipInitDone$$, 
+               Typeset`keyframeActionsQ$$, Typeset`keyframeList$$}, 
+             "Body" :> scenarioPlot[k$$, q$$], "Specifications" :> 
+              {{{k$$, 5, "Capacity"}, 2, 8}, {{q$$, 0.7, "Access"}, 0.5, 1}}, 
+             "Options" :> {ControlPlacement -> Top, ContinuousAction -> 
+                False}, "DefaultOptions" :> {}], SingleEvaluation -> True], 
+           DynamicModuleValues :> {}, Deinitialization :> None, 
+           UntrackedVariables :> {Typeset`size$$}, 
+           SynchronousInitialization -> True, UnsavedVariables :> 
+            {Typeset`initDone$$}, UndoTrackedVariables :> {Typeset`show$$, 
+             Typeset`bookmarkMode$$}], "Manipulate", Deployed -> True, 
+          StripOnInput -> False], Manipulate`InterpretManipulate[1]]}], 
+      ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"jointRows", "[", RowBox[{"count_", ":", "200"}], 
+          "]"}], ":=", RowBox[{"BlockRandom", "[", 
+          RowBox[{"Module", "[", RowBox[{RowBox[{"{", "draws", "}"}], ",", 
+              RowBox[{RowBox[{"SeedRandom", "[", RowBox[{"71019", ",", 
+                    RowBox[{"Method", "\[Rule]", "\"MersenneTwister\""}]}], 
+                  "]"}], ";", RowBox[{"draws", "=", RowBox[{"RandomReal", 
+                    "[", RowBox[{RowBox[{"{", RowBox[{"0.9`", ",", "1.1`"}], 
+                        "}"}], ",", RowBox[{"{", RowBox[{"count", ",", "5"}], 
+                        "}"}]}], "]"}]}], ";", RowBox[{"Flatten", "[", 
+                  RowBox[{RowBox[{"Table", "[", RowBox[{RowBox[{"Module", 
+                          "[", RowBox[{RowBox[{"{", RowBox[{"k", ",", "b", 
+                          ",", "d", ",", "x0", ",", "y0", ",", "u", ",", "v", 
+                          ",", "t", ",", "s", ",", "times", ",", "xstar", 
+                          ",", "stable"}], "}"}], ",", RowBox[{RowBox[
+                          {RowBox[{"{", RowBox[{"k", ",", "b", ",", "d", ",", 
+                          "x0", ",", "y0"}], "}"}], "=", RowBox[{RowBox[
+                          {"draws", "\[LeftDoubleBracket]", "i", 
+                          "\[RightDoubleBracket]"}], " ", RowBox[{"{", RowBox[
+                          {"5", ",", "1", ",", "0.5`", ",", "1", ",", "1"}], 
+                          "}"}]}]}], ";", RowBox[{"s", "=", RowBox[
+                          {"NDSolveValue", "[", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{RowBox[{SuperscriptBox["u", "\[Prime]", 
+                          MultilineFunction -> None], "[", "t", "]"}], 
+                          "\[Equal]", RowBox[{RowBox[{RowBox[{"u", "[", "t", 
+                          "]"}], " ", RowBox[{"(", RowBox[{"1", "-", 
+                          FractionBox[RowBox[{"u", "[", "t", "]"}], "k"]}], 
+                          ")"}]}], "-", FractionBox[RowBox[{"q", " ", RowBox[
+                          {"u", "[", "t", "]"}], " ", RowBox[{"v", "[", "t", 
+                          "]"}]}], RowBox[{"1", "+", RowBox[{"u", "[", "t", 
+                          "]"}]}]]}]}], ",", RowBox[{RowBox[{SuperscriptBox[
+                          "v", "\[Prime]", MultilineFunction -> None], "[", 
+                          "t", "]"}], "\[Equal]", RowBox[{RowBox[{"(", RowBox[
+                          {FractionBox[RowBox[{"b", " ", "q", " ", RowBox[
+                          {"u", "[", "t", "]"}]}], RowBox[{"1", "+", RowBox[
+                          {"u", "[", "t", "]"}]}]], "-", "d"}], ")"}], " ", 
+                          RowBox[{"v", "[", "t", "]"}]}]}], ",", RowBox[
+                          {RowBox[{"u", "[", "0", "]"}], "\[Equal]", "x0"}], 
+                          ",", RowBox[{RowBox[{"v", "[", "0", "]"}], 
+                          "\[Equal]", "y0"}]}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{"u", ",", "v"}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{"t", ",", "0", ",", "120"}], "}"}], ",", 
+                          RowBox[{"AccuracyGoal", "\[Rule]", "10"}], ",", 
+                          RowBox[{"PrecisionGoal", "\[Rule]", "9"}]}], 
+                          "]"}]}], ";", RowBox[{"times", "=", RowBox[{"N", 
+                          "[", RowBox[{"Range", "[", RowBox[{"0", ",", "120", 
+                          ",", FractionBox["1", "10"]}], "]"}], "]"}]}], ";", 
+                          RowBox[{"xstar", "=", FractionBox["d", RowBox[
+                          {RowBox[{"b", " ", "q"}], "-", "d"}]]}], ";", 
+                          RowBox[{"stable", "=", RowBox[{"Boole", "[", RowBox[
+                          {RowBox[{"0", "<", "xstar", "<", "k"}], "&&", 
+                          RowBox[{RowBox[{"2", " ", "xstar"}], ">", RowBox[
+                          {"k", "-", "1"}]}]}], "]"}]}], ";", RowBox[{"{", 
+                          RowBox[{"i", ",", RowBox[{"N", "[", "q", "]"}], 
+                          ",", "k", ",", "b", ",", "d", ",", "x0", ",", "y0", 
+                          ",", "stable", ",", RowBox[{"Min", "[", RowBox[
+                          {RowBox[{"s", "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}], "/@", RowBox[{"Drop", 
+                          "[", RowBox[{"times", ",", "20"}], "]"}]}], "]"}], 
+                          ",", RowBox[{"Min", "[", RowBox[{RowBox[{"s", 
+                          "\[LeftDoubleBracket]", "2", 
+                          "\[RightDoubleBracket]"}], "/@", "times"}], 
+                          "]"}]}], "}"}]}]}], "]"}], ",", RowBox[{"{", 
+                          RowBox[{"i", ",", "count"}], "}"}], ",", RowBox[
+                         {"{", RowBox[{"q", ",", RowBox[{"{", RowBox[
+                          {FractionBox["2", "3"], ",", FractionBox["7", 
+                          "10"]}], "}"}]}], "}"}]}], "]"}], ",", "1"}], 
+                  "]"}]}]}], "]"}], "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"annualAccess", "[", RowBox[{"eps_", ",", "d_", ",", 
+            "period_"}], "]"}], ":=", RowBox[{"Module", "[", 
+          RowBox[{RowBox[{"{", RowBox[{"z", ",", "t", ",", "s"}], "}"}], ",", 
+            RowBox[{RowBox[{"s", "=", RowBox[{"NDSolveValue", "[", 
+                  RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{SuperscriptBox[
+                          "z", "\[Prime]", MultilineFunction -> None], "[", 
+                          "t", "]"}], "\[Equal]", RowBox[{RowBox[{"-", 
+                          RowBox[{"z", "[", "t", "]"}]}], "+", FractionBox[
+                          "1", RowBox[{"5", " ", RowBox[{"(", RowBox[{"1", 
+                          "+", RowBox[{"eps", " ", RowBox[{"Sin", "[", 
+                          FractionBox[RowBox[{"2", " ", "\[Pi]", " ", "t"}], 
+                          "period"], "]"}]}]}], ")"}]}]]}]}], ",", RowBox[
+                         {RowBox[{"z", "[", "0", "]"}], "\[Equal]", 
+                          FractionBox["1", "5"]}]}], "}"}], ",", "z", ",", 
+                    RowBox[{"{", RowBox[{"t", ",", "0", ",", RowBox[{"3", 
+                          " ", "period"}]}], "}"}], ",", RowBox[
+                     {"AccuracyGoal", "\[Rule]", "12"}], ",", RowBox[
+                     {"PrecisionGoal", "\[Rule]", "10"}]}], "]"}]}], ";", 
+              FractionBox[RowBox[{"d", " ", "period"}], RowBox[{"NIntegrate", 
+                 "[", RowBox[{FractionBox["1", RowBox[{"1", "+", RowBox[
+                       {"s", "[", "t", "]"}]}]], ",", RowBox[{"{", RowBox[
+                      {"t", ",", RowBox[{"2", " ", "period"}], ",", RowBox[
+                        {"3", " ", "period"}]}], "}"}]}], "]"}]]}]}], 
+          "]"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"seasonCheck", "[", RowBox[{"q_", ",", "eps_", ",", 
+            "period_", ",", "burn_", ",", "keep_", ",", 
+            RowBox[{"d_", ":", "0.5`"}]}], "]"}], ":=", 
+        RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[{"t", ",", "u", 
+                ",", "v", ",", "a", ",", "b", ",", "field", ",", "jac", ",", 
+                "z", ",", "var", ",", "eqs", ",", "step", ",", 
+                RowBox[{"start", "=", RowBox[{"{", RowBox[{"0.`", ",", "0.`", 
+                      ",", "1.`", ",", "0.`"}], "}"}]}], ",", "out", ",", 
+                "len", ",", "pts", ",", "logs"}], "}"}], ",", 
+            RowBox[{RowBox[{"z", "=", RowBox[{"{", RowBox[{RowBox[{"u", "[", 
+                      "t", "]"}], ",", RowBox[{"v", "[", "t", "]"}]}], 
+                  "}"}]}], ";", RowBox[{"var", "=", RowBox[{"{", 
+                  RowBox[{RowBox[{"a", "[", "t", "]"}], ",", RowBox[
+                     {"b", "[", "t", "]"}]}], "}"}]}], ";", RowBox[{"field", 
+                "=", RowBox[{"{", RowBox[{RowBox[{"1", "-", FractionBox[
+                       RowBox[{"Exp", "[", RowBox[{"u", "[", "t", "]"}], 
+                         "]"}], RowBox[{"5", " ", RowBox[{"(", RowBox[{"1", 
+                          "+", RowBox[{"eps", " ", RowBox[{"Sin", "[", 
+                          FractionBox[RowBox[{"2", " ", "\[Pi]", " ", "t"}], 
+                          "period"], "]"}]}]}], ")"}]}]], "-", FractionBox[
+                       RowBox[{"q", " ", RowBox[{"Exp", "[", RowBox[{"v", 
+                          "[", "t", "]"}], "]"}]}], RowBox[{"1", "+", 
+                         RowBox[{"Exp", "[", RowBox[{"u", "[", "t", "]"}], 
+                          "]"}]}]]}], ",", RowBox[{FractionBox[RowBox[
+                        {"q", " ", RowBox[{"Exp", "[", RowBox[{"u", "[", "t", 
+                          "]"}], "]"}]}], RowBox[{"1", "+", RowBox[{"Exp", 
+                          "[", RowBox[{"u", "[", "t", "]"}], "]"}]}]], "-", 
+                      "d"}]}], "}"}]}], ";", RowBox[{"jac", "=", 
+                RowBox[{"Table", "[", RowBox[{RowBox[{SubscriptBox[
+                       "\[PartialD]", RowBox[{RowBox[{"z", 
+                          "\[LeftDoubleBracket]", "j", 
+                          "\[RightDoubleBracket]"}]}]], RowBox[{"field", 
+                        "\[LeftDoubleBracket]", "i", 
+                        "\[RightDoubleBracket]"}]}], ",", RowBox[{"{", 
+                      RowBox[{"i", ",", "2"}], "}"}], ",", RowBox[{"{", 
+                      RowBox[{"j", ",", "2"}], "}"}]}], "]"}]}], ";", 
+              RowBox[{"eqs", "=", RowBox[{"Thread", "[", RowBox[
+                   {RowBox[{SubscriptBox["\[PartialD]", RowBox[{"t"}]], 
+                      RowBox[{"Join", "[", RowBox[{"z", ",", "var"}], 
+                        "]"}]}], "\[Equal]", RowBox[{"Join", "[", RowBox[
+                       {"field", ",", RowBox[{"jac", ".", "var"}]}], "]"}]}], 
+                  "]"}]}], ";", RowBox[{RowBox[{"step", "[", "ic_", "]"}], 
+                ":=", RowBox[{"NDSolveValue", "[", RowBox[{RowBox[{"Join", 
+                      "[", RowBox[{"eqs", ",", RowBox[{"Thread", "[", 
+                          RowBox[{RowBox[{"{", RowBox[{RowBox[{"u", "[", "0", 
+                          "]"}], ",", RowBox[{"v", "[", "0", "]"}], ",", 
+                          RowBox[{"a", "[", "0", "]"}], ",", RowBox[{"b", 
+                          "[", "0", "]"}]}], "}"}], "\[Equal]", "ic"}], 
+                          "]"}]}], "]"}], ",", RowBox[{"{", RowBox[
+                       {RowBox[{"u", "[", "period", "]"}], ",", RowBox[
+                         {"v", "[", "period", "]"}], ",", RowBox[{"a", "[", 
+                          "period", "]"}], ",", RowBox[{"b", "[", "period", 
+                          "]"}]}], "}"}], ",", RowBox[{"{", RowBox[{"t", ",", 
+                        "0", ",", "period"}], "}"}], ",", RowBox[
+                     {"AccuracyGoal", "\[Rule]", "10"}], ",", RowBox[
+                     {"PrecisionGoal", "\[Rule]", "9"}], ",", RowBox[
+                     {"MaxSteps", "\[Rule]", "\[Infinity]"}]}], "]"}]}], ";", 
+              RowBox[{"pts", "=", RowBox[{"Table", "[", RowBox[
+                   {RowBox[{RowBox[{"out", "=", RowBox[{"step", "[", "start", 
+                          "]"}]}], ";", RowBox[{"len", "=", TemplateBox[
+                         {RowBox[{"out", "\[LeftDoubleBracket]", RowBox[
+                          {"3", ";;", "4"}], "\[RightDoubleBracket]"}]}, 
+                         "Norm"]}], ";", RowBox[{"start", "=", RowBox[
+                         {"Join", "[", RowBox[{RowBox[{"out", 
+                          "\[LeftDoubleBracket]", RowBox[{"1", ";;", "2"}], 
+                          "\[RightDoubleBracket]"}], ",", FractionBox[RowBox[
+                          {"out", "\[LeftDoubleBracket]", RowBox[{"3", ";;", 
+                          "4"}], "\[RightDoubleBracket]"}], "len"]}], 
+                          "]"}]}], ";", RowBox[{"{", RowBox[{RowBox[{"Exp", 
+                          "[", RowBox[{"out", "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                          {"Exp", "[", RowBox[{"out", "\[LeftDoubleBracket]", 
+                          "2", "\[RightDoubleBracket]"}], "]"}], ",", 
+                          RowBox[{"Log", "[", "len", "]"}]}], "}"}]}], ",", 
+                    RowBox[{"{", RowBox[{"burn", "+", "keep"}], "}"}]}], 
+                  "]"}]}], ";", RowBox[{"pts", "=", RowBox[{"Drop", "[", 
+                  RowBox[{"pts", ",", "burn"}], "]"}]}], ";", 
+              RowBox[{"logs", "=", RowBox[{"pts", "\[LeftDoubleBracket]", 
+                  RowBox[{"All", ",", "3"}], "\[RightDoubleBracket]"}]}], 
+              ";", RowBox[{"Association", "[", RowBox[{RowBox[
+                   {"\"Exponent\"", "\[Rule]", FractionBox[RowBox[{"Mean", 
+                       "[", "logs", "]"}], "period"]}], ",", RowBox[
+                   {"\"Section\"", "\[Rule]", RowBox[{"pts", 
+                      "\[LeftDoubleBracket]", RowBox[{"All", ",", RowBox[
+                         {"1", ";;", "2"}]}], "\[RightDoubleBracket]"}]}]}], 
+                "]"}]}]}], "]"}]}], ";"}]], "Input"], 
+  Cell["2. Reconstruct the stability boundary", "Section"], 
+  Cell["Keep beta symbolic in this check. At an interior equilibrium the \
+determinant is positive. A negative trace gives local attraction. Inspect the \
+parameter restrictions before using the algebraic solution.", "Text"], 
+  Cell[BoxData[RowBox[{"Clear", "[", RowBox[{"x", ",", "y", ",", "k", ",", 
+        "q", ",", "b", ",", "d"}], "]"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{"field", "=", 
+        RowBox[{"{", RowBox[{RowBox[{RowBox[{"x", " ", RowBox[{"(", 
+                  RowBox[{"1", "-", FractionBox["x", "k"]}], ")"}]}], "-", 
+              FractionBox[RowBox[{"q", " ", "x", " ", "y"}], RowBox[
+                {"1", "+", "x"}]]}], ",", RowBox[{RowBox[{"(", 
+                RowBox[{FractionBox[RowBox[{"b", " ", "q", " ", "x"}], 
+                   RowBox[{"1", "+", "x"}]], "-", "d"}], ")"}], " ", "y"}]}], 
+          "}"}]}], ";", RowBox[{"jac", "=", 
+        RowBox[{SubscriptBox["\[PartialD]", RowBox[
+            {RowBox[{"{", RowBox[{"{", RowBox[{"x", ",", "y"}], "}"}], 
+               "}"}]}]], "field"}]}], ";"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{"xs", "=", FractionBox["d", 
+         RowBox[{RowBox[{"b", " ", "q"}], "-", "d"}]]}], ";", 
+      RowBox[{"ys", "=", FractionBox[RowBox[
+          {RowBox[{"(", RowBox[{"1", "+", "xs"}], ")"}], " ", 
+           RowBox[{"(", RowBox[{"1", "-", FractionBox["xs", "k"]}], ")"}]}], 
+         "q"]}], ";", RowBox[{"Simplify", "[", 
+        RowBox[{RowBox[{RowBox[{"{", RowBox[{"field", ",", RowBox[
+                 {"Tr", "[", "jac", "]"}], ",", RowBox[{"Det", "[", "jac", 
+                  "]"}]}], "}"}], "/.", "\[VeryThinSpace]", 
+            RowBox[{"{", RowBox[{RowBox[{"x", "\[Rule]", "xs"}], ",", 
+                RowBox[{"y", "\[Rule]", "ys"}]}], "}"}]}], ",", 
+          RowBox[{"Assumptions", "\[Rule]", RowBox[{RowBox[{"k", ">", "xs", 
+                ">", "0"}], "&&", RowBox[{"q", ">", "0"}], "&&", 
+              RowBox[{"b", ">", "0"}]}]}]}], "]"}]}]], "Input"], 
+  Cell[BoxData[RowBox[{"{", RowBox[{RowBox[{"thresholds", "[", 
+          RowBox[{"5", ",", FractionBox["1", "2"]}], "]"}], ",", 
+        RowBox[{"{", RowBox[{RowBox[{RowBox[{"thresholds", "[", 
+                RowBox[{"5", ",", FractionBox["55", "100"]}], "]"}], 
+              "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}], ",", 
+            RowBox[{RowBox[{"thresholds", "[", RowBox[{"5", ",", FractionBox[
+                   "45", "100"]}], "]"}], "\[LeftDoubleBracket]", "2", 
+              "\[RightDoubleBracket]"}]}], "}"}]}], "}"}]], "Input"], 
+  Cell["3. Compare mechanisms", "Section"], Cell["Use the same nominal \
+initial densities, capacity and mortality for the linear and saturating \
+comparisons.", "Text"], 
+  Cell[BoxData[RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"With", "[", RowBox[
+           {RowBox[{"{", RowBox[{"s", "=", RowBox[{"runModel", "[", 
+                  RowBox[{"5", ",", "1", ",", FractionBox["1", "2"], ",", 
+                    RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", "120", 
+                    ",", "kind"}], "]"}]}], "}"}], ",", 
+            RowBox[{"Plot", "[", RowBox[{RowBox[{"Evaluate", "[", 
+                  RowBox[{"Through", "[", RowBox[{"s", "[", "t", "]"}], 
+                    "]"}], "]"}], ",", RowBox[{"{", RowBox[{"t", ",", "0", 
+                    ",", "120"}], "}"}], ",", RowBox[{"PlotRange", "\[Rule]", 
+                  "All"}], ",", RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+                RowBox[{"PlotLabel", "\[Rule]", "kind"}], ",", 
+                RowBox[{"PlotLegends", "\[Rule]", RowBox[{"{", RowBox[
+                     {"\"Prey\"", ",", "\"Predator\""}], "}"}]}]}], "]"}]}], 
+          "]"}], ",", RowBox[{"{", RowBox[{"kind", ",", 
+            RowBox[{"{", RowBox[{"\"Linear\"", ",", "\"Saturating\""}], 
+              "}"}]}], "}"}]}], "]"}]], "Input"], 
+  Cell["4. Compare interventions", "Section"], 
+  Cell[BoxData[RowBox[{"Grid", "[", 
+      RowBox[{RowBox[{"Table", "[", RowBox[
+           {RowBox[{"{", RowBox[{RowBox[{"c", "\[LeftDoubleBracket]", "1", 
+                  "\[RightDoubleBracket]"}], ",", RowBox[{"scenarioPlot", 
+                  "[", RowBox[{RowBox[{"c", "\[LeftDoubleBracket]", "2", 
+                      "\[RightDoubleBracket]"}], ",", RowBox[{"c", 
+                      "\[LeftDoubleBracket]", "3", 
+                      "\[RightDoubleBracket]"}]}], "]"}], ",", 
+                RowBox[{"phasePlot", "[", RowBox[{RowBox[{"c", 
+                      "\[LeftDoubleBracket]", "2", "\[RightDoubleBracket]"}], 
+                    ",", RowBox[{"c", "\[LeftDoubleBracket]", "3", 
+                      "\[RightDoubleBracket]"}]}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"c", ",", "cases"}], "}"}]}], "]"}], ",", 
+        RowBox[{"Frame", "\[Rule]", "All"}]}], "]"}]], "Input"], 
+  Cell["5. Stability map and finite-window envelopes", "Section"], 
+  Cell[BoxData[RowBox[{"accessMap", "[", "]"}]], "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{"env", "=", RowBox[{"envelopeRows", "[", 
+          "]"}]}], ";", RowBox[{"ListLinePlot", "[", 
+        RowBox[{RowBox[{"{", RowBox[{RowBox[{"env", "\[LeftDoubleBracket]", 
+                RowBox[{"All", ",", RowBox[{"{", RowBox[{"1", ",", "2"}], 
+                    "}"}]}], "\[RightDoubleBracket]"}], ",", RowBox[{"env", 
+                "\[LeftDoubleBracket]", RowBox[{"All", ",", RowBox[
+                   {"{", RowBox[{"1", ",", "3"}], "}"}]}], 
+                "\[RightDoubleBracket]"}]}], "}"}], ",", 
+          RowBox[{"Frame", "\[Rule]", "True"}], ",", 
+          RowBox[{"FrameLabel", "\[Rule]", RowBox[{"{", RowBox[{
+                "\"Access q\"", ",", "\"Prey density\""}], "}"}]}], ",", 
+          RowBox[{"PlotLegends", "\[Rule]", RowBox[
+             {"{", RowBox[{"\"Late minimum\"", ",", "\"Late maximum\""}], 
+              "}"}]}]}], "]"}]}]], "Input"], 
+  Cell["6. Mortality and initial-condition ensemble", "Section"], 
+  Cell["Two access levels, eleven mortality values and nine initial states. \
+Prey cutoffs are 2, 5 and 10 growth times. Predator minima include time zero. \
+Rows are deterministic scenarios.", "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"ens", "=", RowBox[{"ensembleRows", "[", 
+          "]"}]}], ";", RowBox[{"Table", "[", 
+        RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"r", "=", 
+                  RowBox[{"Select", "[", RowBox[{"ens", ",", RowBox[
+                       {RowBox[{RowBox[{"Abs", "[", RowBox[{RowBox[{"First", 
+                          "[", "#1", "]"}], "-", "v"}], "]"}], "<", 
+                          FractionBox["1", SuperscriptBox["10", "6"]]}], 
+                        "&"}]}], "]"}]}], "}"}], ",", RowBox[{"{", 
+                RowBox[{"v", ",", RowBox[{"Length", "[", "r", "]"}], ",", 
+                  RowBox[{"Table", "[", RowBox[{RowBox[{"{", RowBox[
+                         {RowBox[{"Min", "[", RowBox[{"r", 
+                          "\[LeftDoubleBracket]", RowBox[{"All", ",", "j"}], 
+                          "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                          {"Median", "[", RowBox[{"r", 
+                          "\[LeftDoubleBracket]", RowBox[{"All", ",", "j"}], 
+                          "\[RightDoubleBracket]"}], "]"}]}], "}"}], ",", 
+                      RowBox[{"{", RowBox[{"j", ",", RowBox[{"{", RowBox[
+                          {"7", ",", "8", ",", "9", ",", "6"}], "}"}]}], 
+                        "}"}]}], "]"}]}], "}"}]}], "]"}], ",", 
+          RowBox[{"{", RowBox[{"v", ",", RowBox[{"{", RowBox[
+                 {FractionBox["2", "3"], ",", FractionBox["7", "10"]}], 
+                "}"}]}], "}"}]}], "]"}]}]], "Input"], 
+  Cell["7. Verify solver and observation window", "Section"], 
+  Cell[BoxData[RowBox[{"validationRows", "[", "]"}]], "Input"], 
+  Cell[BoxData[RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"With", "[", RowBox[
+           {RowBox[{"{", RowBox[{"s", "=", RowBox[{"runModel", "[", 
+                  RowBox[{"5", ",", "v", ",", FractionBox["1", "2"], ",", 
+                    RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+                    "4000"}], "]"}]}], "}"}], ",", RowBox[{"Table", "[", 
+              RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                       {"z", "=", RowBox[{RowBox[{"s", 
+                          "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}], "/@", RowBox[{"N", "[", 
+                          RowBox[{"Range", "[", RowBox[{RowBox[{"e", "-", 
+                          "200"}], ",", "e", ",", FractionBox["1", "10"]}], 
+                          "]"}], "]"}]}]}], "}"}], ",", RowBox[{"{", 
+                      RowBox[{"v", ",", "e", ",", RowBox[{"MinMax", "[", "z", 
+                          "]"}]}], "}"}]}], "]"}], ",", RowBox[
+                 {"{", RowBox[{"e", ",", RowBox[{"{", RowBox[{"1200", ",", 
+                        "4000"}], "}"}]}], "}"}]}], "]"}]}], "]"}], ",", 
+        RowBox[{"{", RowBox[{"v", ",", RowBox[{"{", RowBox[{FractionBox["74", 
+                 "100"], ",", FractionBox["75", "100"], ",", FractionBox[
+                 "76", "100"]}], "}"}]}], "}"}]}], "]"}]], "Input"], 
+  Cell["8. Joint uncertainty", "Section"], Cell["The five independent uniform \
+draws are matched across policies. Columns are draw, q, k, beta, mortality, \
+initial densities, local stability, prey trough from time two and predator \
+trough from time zero.", "Text"], 
+  Cell[BoxData[RowBox[{RowBox[{"jr", "=", RowBox[{"jointRows", "[", "]"}]}], 
+      ";", RowBox[{"Table", "[", RowBox[
+         {RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"rr", "=", 
+                  RowBox[{"Select", "[", RowBox[{"jr", ",", RowBox[
+                       {RowBox[{RowBox[{"Abs", "[", RowBox[{RowBox[{"#1", 
+                          "\[LeftDoubleBracket]", "2", 
+                          "\[RightDoubleBracket]"}], "-", "v"}], "]"}], "<", 
+                          FractionBox["1", SuperscriptBox["10", "6"]]}], 
+                        "&"}]}], "]"}]}], "}"}], ",", RowBox[{"{", 
+                RowBox[{"v", ",", RowBox[{"Total", "[", RowBox[{"rr", 
+                      "\[LeftDoubleBracket]", RowBox[{"All", ",", "8"}], 
+                      "\[RightDoubleBracket]"}], "]"}], ",", RowBox[
+                   {"Median", "[", RowBox[{"rr", "\[LeftDoubleBracket]", 
+                      RowBox[{"All", ",", "9"}], "\[RightDoubleBracket]"}], 
+                    "]"}], ",", RowBox[{"Min", "[", RowBox[{"rr", 
+                      "\[LeftDoubleBracket]", RowBox[{"All", ",", "10"}], 
+                      "\[RightDoubleBracket]"}], "]"}]}], "}"}]}], "]"}], 
+          ",", RowBox[{"{", RowBox[{"v", ",", RowBox[{"{", RowBox[
+                 {FractionBox["2", "3"], ",", FractionBox["7", "10"]}], 
+                "}"}]}], "}"}]}], "]"}]}]], "Input"], 
+  Cell["9. Seasonal forcing and chaos", "Section"], 
+  Cell["The annual invasion test averages the prey-only periodic orbit. The \
+second experiment compares a four-cycle with a chaotic short-cycle response. \
+The tangent exponent is per growth time at fixed forcing phase.", "Text"], 
+  Cell[BoxData[RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"{", RowBox[{"amp", ",", RowBox[{"annualAccess", "[", 
+              RowBox[{"amp", ",", "0.55`", ",", "85.775`"}], "]"}]}], "}"}], 
+        ",", RowBox[{"{", RowBox[{"amp", ",", RowBox[{"{", RowBox[{"0", ",", 
+                "0.2`", ",", "0.5`", ",", "0.8`"}], "}"}]}], "}"}]}], "]"}]], 
+   "Input"], 
+  Cell[BoxData[RowBox[{RowBox[{"seasonRuns", "=", 
+        RowBox[{"Table", "[", RowBox[{RowBox[{"seasonCheck", "[", 
+              RowBox[{"1.`", ",", "amp", ",", "12.`", ",", "300", ",", 
+                "600"}], "]"}], ",", RowBox[{"{", RowBox[{"amp", ",", 
+                RowBox[{"{", RowBox[{"0.4`", ",", "0.75`"}], "}"}]}], 
+              "}"}]}], "]"}]}], ";", RowBox[{"Table", "[", 
+        RowBox[{RowBox[{"{", RowBox[{RowBox[{"a", "[", "\"Exponent\"", "]"}], 
+              ",", RowBox[{"ListPlot", "[", RowBox[{RowBox[{"a", "[", 
+                    "\"Section\"", "]"}], ",", RowBox[{"Frame", "\[Rule]", 
+                    "True"}], ",", RowBox[{"FrameLabel", "\[Rule]", 
+                    RowBox[{"{", RowBox[{"\"Prey at return\"", ",", 
+                        "\"Predator at return\""}], "}"}]}]}], "]"}]}], 
+            "}"}], ",", RowBox[{"{", RowBox[{"a", ",", "seasonRuns"}], 
+            "}"}]}], "]"}]}]], "Input"], Cell["Vary the amplitude to build a \
+return diagram. The accompanying seasonal.mjs generates the densely sampled \
+report figure; this optional adaptive sweep uses a coarser amplitude grid.", 
+   "Text"], Cell[BoxData[RowBox[{RowBox[{"seasonSweep", "[", "]"}], ":=", 
+      RowBox[{"Flatten", "[", RowBox[{RowBox[{"Table", "[", 
+            RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                     {"z", "=", RowBox[{"seasonCheck", "[", RowBox[{"1.`", 
+                          ",", "amp", ",", "12.`", ",", "180", ",", "320"}], 
+                        "]"}]}], "}"}], ",", RowBox[{RowBox[{"(", RowBox[
+                       {RowBox[{"{", RowBox[{"amp", ",", RowBox[{"#1", 
+                          "\[LeftDoubleBracket]", "1", 
+                          "\[RightDoubleBracket]"}]}], "}"}], "&"}], ")"}], 
+                    "/@", RowBox[{"Take", "[", RowBox[{RowBox[{"z", "[", 
+                          "\"Section\"", "]"}], ",", RowBox[{"-", "100"}]}], 
+                      "]"}]}]}], "]"}], ",", RowBox[{"{", RowBox[{"amp", ",", 
+                  "0.`", ",", "0.9`", ",", "0.05`"}], "}"}]}], "]"}], ",", 
+          "1"}], "]"}]}]], "Input"], 
+  Cell[BoxData[ButtonBox["\"Run amplitude sweep\"", 
+     ButtonFunction :> Print[ListPlot[seasonSweep[], Frame -> True, 
+        FrameLabel -> {"Amplitude", "Prey at return"}]], Method -> "Queued", 
+     Appearance -> Automatic, Evaluator -> Automatic]], "Input"], 
+  Cell["10. Explore the intervention", "Section"], 
+  Cell[BoxData[RowBox[{"refugeExplorer", "[", "]"}]], "Input"], 
+  Cell["References: Rosenzweig and MacArthur (1963), DOI 10.1086/282272. \
+Toyokawa (2017), DOI 10.1098/rsos.160830. See the accompanying report for the \
+interpretation and scope.", "Text"]}, StyleDefinitions -> "Default.nb"]

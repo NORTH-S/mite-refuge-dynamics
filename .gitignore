@@ -1,0 +1,7 @@
+main.tex
+main.pdf
+*.aux
+*.out
+*.log
+__pycache__/
+
